@@ -27,7 +27,9 @@ const plannerStorage = (() => {
     }
     if (!telegram.isVersionAtLeast('9.0')) throw new Error('update Telegram');
     try {
-      return await deviceCall('getItem');
+      const stored = await deviceCall('getItem');
+      // Telegram for Android can return an empty string for a missing key.
+      return stored === '' || stored === undefined ? null : stored;
     } catch (error) {
       if (!webKey || error.message !== 'UNSUPPORTED') throw error;
       localKey = webKey;
