@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Как пользоваться ёлкой · Гузель Васина</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#173e31;color:#f9f6eb;font:17px/1.35 system-ui,sans-serif}main{max-width:39rem;margin:auto;padding:12px 12px max(16px,env(safe-area-inset-bottom))}section{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none}figure{flex:0 0 100%;scroll-snap-align:center;margin:0}img{display:block;width:100%;height:min(75vh,740px);height:min(75svh,740px);object-fit:contain}nav{display:flex;align-items:center;justify-content:center;gap:15px;margin-top:12px}button,a{font:inherit;color:inherit}button{border:1px solid #87a092;border-radius:20px;background:none;padding:8px 18px;min-height:44px}button:disabled{opacity:.42}footer{text-align:center;margin-top:14px}a{text-underline-offset:3px}
+</style><main><section aria-label="Как пользоваться ёлкой" tabindex="0">
+<figure><img src="1.jpg" alt="В чате с ботом нажми «Моя ёлка» рядом со строкой сообщения."></figure>
+<figure><img src="2.jpg" alt="В разделе «Надо» записывай дела, в разделе «Хочу» — желания."></figure>
+<figure><img src="3.jpg" alt="Добавь запись, при желании укажи дату и сохрани."></figure>
+<figure><img src="4.jpg" alt="Отметь сделанное галочкой. На ветке появится игрушка."></figure>
+<figure><img src="5.jpg" alt="Когда отметишь все записи, на ёлке загорится гирлянда."></figure>
+</section><nav aria-label="Листать карточки"><button id="prev" disabled>Назад</button><output aria-live="polite">1 / 5</output><button id="next">Дальше</button></nav><footer><a href="https://t.me/guzel_yolka_bot">В чат с ботом</a></footer></main>
+<script>
+const track=document.querySelector('section'),cards=Array.from(track.children),prev=document.querySelector('#prev'),next=document.querySelector('#next'),count=document.querySelector('output');
+function index(){return Math.round(track.scrollLeft/track.clientWidth)}
+function move(step){track.scrollTo({left:track.clientWidth*Math.max(0,Math.min(cards.length-1,index()+step))})}
+function sync(){let i=index();prev.disabled=i===0;next.disabled=i===cards.length-1;count.textContent=(i+1)+' / '+cards.length}
+prev.onclick=()=>move(-1);next.onclick=()=>move(1);track.addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);
+</script></html>
