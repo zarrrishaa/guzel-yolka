@@ -2,22 +2,37 @@ const plannerStorage = (() => {
   const key = 'guzel.yolka.v1';
   const telegram = window.Telegram?.WebApp;
   const inTelegram = telegram && telegram.platform !== 'unknown';
+  const webAccount = inTelegram && ['weba', 'webk', 'web'].includes(telegram.platform)
+    ? telegram.initDataUnsafe?.user?.id : null;
+  const webKey = webAccount ? key + '.web.' + webAccount : null;
+  let localKey = inTelegram ? null : key;
 
   function deviceCall(method, ...args) {
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('storage timeout')), 6000);
       telegram.DeviceStorage[method](key, ...args, (error, value) => {
         clearTimeout(timeout);
-        if (error || (method === 'setItem' && value !== true)) reject(new Error('storage unavailable'));
+        if (error) reject(new Error(error));
+        else if (method === 'setItem' && value !== true) reject(new Error('storage unavailable'));
         else resolve(value);
       });
     });
   }
 
-  function read() {
-    if (!inTelegram) return localStorage.getItem(key);
+  async function read() {
+    if (localKey) return localStorage.getItem(localKey);
+    if (webKey && localStorage.getItem(webKey) !== null) {
+      localKey = webKey;
+      return localStorage.getItem(webKey);
+    }
     if (!telegram.isVersionAtLeast('9.0')) throw new Error('update Telegram');
-    return deviceCall('getItem');
+    try {
+      return await deviceCall('getItem');
+    } catch (error) {
+      if (!webKey || error.message !== 'UNSUPPORTED') throw error;
+      localKey = webKey;
+      return localStorage.getItem(webKey);
+    }
   }
 
   let previous;
@@ -33,8 +48,8 @@ const plannerStorage = (() => {
       const value = JSON.stringify(state);
       async function write() {
         if (await read() !== previous) throw new Error('conflict');
-        if (inTelegram) await deviceCall('setItem', value);
-        else localStorage.setItem(key, value);
+        if (localKey) localStorage.setItem(localKey, value);
+        else await deviceCall('setItem', value);
         previous = value;
       }
       if (navigator.locks) await navigator.locks.request(key, write);
